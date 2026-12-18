@@ -1,6 +1,6 @@
 {
   "name": "mechabee-builder",
-  "version": "1.32.0",
+  "version": "1.33.0",
   "description": "Build and safely evolve complete Keeper apps from Codex, with validated candidates, reviewed deployment, and live-record protection.",
   "author": {
     "name": "MechaBee",

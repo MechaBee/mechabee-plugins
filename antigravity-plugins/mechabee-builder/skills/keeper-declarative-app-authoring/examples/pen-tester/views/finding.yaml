@@ -2,11 +2,13 @@ view:
   id: finding
   title: Finding
   description: One finding with what every audit observed of it, its regression scenarios and its discussion.
-exposure: {mcp: true}
+# The observation a person opens (observation) is for people; agents read the observations list.
+exposure: {mcp: true, sources: [finding, observations, scenarios, comments]}
 nav:
   visible: false
 state:
   finding_id: null
+  observation_id: null
 route_state:
   finding_id: {route: findingId, mode: sync}
 actions:
@@ -27,6 +29,12 @@ data_sources:
     sort: {field: observed_at, direction: desc}
     limit: 200
     refresh_on: [state.finding_id]
+  # The observation a person opened in the table, with its proof and screenshots.
+  observation:
+    kind: record
+    table: observations
+    id: {bind: state.observation_id}
+    refresh_on: [state.observation_id]
   scenarios:
     kind: table
     table: scenarios
@@ -155,15 +163,36 @@ components:
     columns:
       - {field: audit_id, label: Audit, hideable: false}
       - {field: result, label: Result, width: narrow}
-      - {field: proof, label: Proof, wrap: true}
-      - {field: observed, label: Observed, wrap: true}
+      - {field: pass, label: Pass, width: narrow}
+      - {field: proof, label: Proof, wrap: true, hidden: true}
+      - {field: observed, label: Observed, wrap: true, hidden: true}
       - {field: observed_at, label: When, width: narrow}
+    column_visibility: {enabled: true}
     density: compact
-    on_row_click:
-      - type: navigate
-        viewId: audit
-        query:
-          auditId: {bind: record.audit_id}
+    selection: {state_key: observation_id, mobile: page, persist: false, reconcile: clear}
+    detail:
+      table: observations
+      data_source: observation
+      title: Observation
+      mode: read_only
+      show_primary_key: false
+      header:
+        title_field: {field: title, mode: display}
+        meta_fields:
+          - {field: result, mode: display, ui: {variant: badge, show_label: false}}
+          - {field: pass, mode: display, ui: {variant: badge, show_label: false}}
+      sections:
+        - id: links
+          columns: 2
+          fields:
+            - {field: audit_id, mode: display, ui: {variant: reference_link, reference_link: {detail_view: audit, query_param: auditId}}}
+            - {field: scenario_id, mode: display, ui: {empty_text: ""}}
+            - {field: recorded_by, mode: display, ui: {empty_text: ""}}
+            - {field: observed_at, mode: display}
+        - id: proof
+          fields:
+            - {field: proof, mode: display, ui: {variant: markdown, width: full, empty_text: No proof recorded.}}
+            - {field: observed, mode: display, ui: {variant: markdown, width: full, empty_text: Nothing recorded.}}
     empty_message: No observations.
   scenario_table:
     kind: record_table

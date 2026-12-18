@@ -31,7 +31,8 @@ and `exposure`.
 `app_view_list` and `app_view_read`, with the reader's own app role and row access. The view's
 routed state keys (`route_state`, except `mode: export`) are the parameters an agent passes, so a
 record page takes its id and a list takes its filters. The agent gets each data source as data:
-table and record sources with a `_labels` map naming their references, comments, linked and
+table and record sources with a `_labels` map naming their references and `links` telling which
+exposed view a `reference_link` field opens, comments, linked and
 collection documents, a document's text, stats and markdown; screen-only sources are left out, and
 reading changes nothing. Expose the views an agent needs to look things up before or between
 [tasks](../automation/task.md): a queue, a list by filter, a record page. A view a role may not open
@@ -41,9 +42,9 @@ The view also lists its `actions` for the agent, and `app_action_run` runs one a
 click would, with their role, row access and mutation policy: the view's action-set buttons
 (workflows, record create and update, document and collection actions), its comment box (new
 thread, reply, edit own comment, resolve), editing an `editable` `record_detail` and adding a row
-with a `record_form`. A disabled button is listed with its reason. Agents never delete: delete
-actions, unlinks and workflows with a `delete_record` or `replace_records` step are listed as
-unavailable. AI task and team hand-over actions are left out; agents use procedures for those.
+with a `record_form`. A disabled button is listed with its reason. Agents delete only
+through a workflow whose `delete_record` steps set `agents: true`; other delete actions, unlinks and
+workflows with a `replace_records` step are listed as unavailable. AI task and team hand-over actions are left out; agents use procedures for those.
 
 ### Views agents work in
 

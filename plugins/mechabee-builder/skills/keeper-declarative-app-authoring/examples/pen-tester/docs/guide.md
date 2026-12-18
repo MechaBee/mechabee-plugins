@@ -29,11 +29,13 @@ The environment says what *should* be tested; the team's job in Manage says what
    - **Replay scenarios**: replay every active regression scenario.
    - **Retest findings**: check findings whose fix was claimed (see Retests below).
 2. An admin **Approves** a draft unless the environment is a local sandbox. Approval keeps the rules on the audit, under **Rules at approval**: the window, hosts, safety, paths not to send to, test accounts and site proofs as they were then. Approval is refused while the site proof has lapsed, or after the window has ended.
-3. Hand it over: **Give to Pentester** in the audit's AI menu, with a message saying which pass to run. Or work it yourself.
+3. Hand it over: **Give to Pentester** in the audit's AI menu. The Pentester runs every pass that isn't done, in order, in one hand-over; a message can name a single pass instead. If it stops before the end (its time or budget ran out, or you cancelled it), give it the audit again and it continues from the first pass that isn't done. Or work it yourself.
 
-Or start from the environment: **Give to Pentester** in the environment's AI menu creates the audit (Baseline unless your message names another mode), approves it, since only admins hand work to the team, and runs the first pass. Hand the next passes over on the audit.
+Or start from the environment: **Give to Pentester** in the environment's AI menu creates the audit (Baseline unless your message names another mode), approves it, since only admins hand work to the team, and runs it.
 4. While the audit runs, testers **Update a pass**, **Report a finding** for each issue they reproduced, **Record an observation** for findings and scenarios they checked again, and post their run reports in the discussion.
-5. **Change status** to Done with a summary.
+5. **Change status** to Done with a summary. The report the tester writes in the asset's documents, titled with the audit's ref (for example "AUD-001 report"), is attached when the audit is set to Done and opens from **Report** at the top of the audit. To attach or replace one yourself, use **Attach the report** in the audit's ⋯ menu.
+
+Click an observation in the audit's or the finding's **Observations** table to open it beside the table, with its proof, what was observed and any screenshots.
 
 No proof, no finding: report only what you reproduced, with the command and the observed response. Write secrets as placeholders, such as `$USER_A_COOKIE`: the app refuses text that looks like a token, key, password or session cookie. Missing headers and similar issues without an exploit are **Hardening notes**.
 

@@ -18,11 +18,11 @@ requester's time zone (UTC when unknown); write it into `datetime` fields such a
 | `script` | synchronous JavaScript `code`; optional `label`, declared `input` |
 | `create_record` | `table` and non-empty `values`, bound `values_from`, or both |
 | `update_record` | `table`, `record_id`, and `values`, `values_from`, or both |
-| `delete_record` | `table`, `record_id`; optional `mode: block|cascade` |
+| `delete_record` | `table`, `record_id`; optional `mode: block|cascade`; `agents: true` lets agents run the workflow (default: only people delete) |
 | `create_records` | `table`, bound `records_from` array |
 | `update_records` | `table`, bound `records_from` array of objects that each carry the primary key |
 | `replace_records` | `table`, bound `records_from` array |
-| `send_email` | `to`, `subject`, `text`; optional `cc`, `from_name`, `thread`, `copy_sender` (see below) |
+| `send_email` | `to`, `subject`, `text`; optional `cc`, `from_name`, `thread`, `copy_sender`, `agents` (see below) |
 
 Scripts receive only declared input and helpers; no ambient network or process APIs. Prefer
 declarative record steps. `update_records` updates each listed record with the entry's other keys,
@@ -38,10 +38,18 @@ internal failures.
 
 ## Sending email
 
-`send_email` sends one plain-text email when the workflow succeeds. Only a person sends: a workflow
-with this step cannot be an `agent_commit` workflow, cannot be run by an automation, and is listed
-as unavailable to agents. Have the AI or automation write a draft field and a status such as
+`send_email` sends one plain-text email when the workflow succeeds. By default only a person sends: a
+workflow with this step cannot be an `agent_commit` workflow, cannot be run by an automation, and is
+listed as unavailable to agents. Have the AI or automation write a draft field and a status such as
 `ready_to_send`; the person reviews it and runs the sending workflow.
+
+`agents: true` lets an agent team run the workflow too (never an automation, `agent_commit` or a
+person's own connected agent). Then
+the workflow itself must decide when an agent may send: check `system.agentTeam` in a `script` step
+before the `send_email` step and refuse with `helpers.actionError` unless the app's rules allow it
+(for example a send mode a person switched on, the recipient is a listed member, a contact budget
+is not used up). The platform adds limits of its own: at most 5 emails per team run, and the person
+the team works for always gets the blind copy (`copy_sender: false` is ignored for agents).
 
 ```yaml
 - id: mail

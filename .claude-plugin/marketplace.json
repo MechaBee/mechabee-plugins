@@ -7,13 +7,13 @@
   },
   "metadata": {
     "description": "MechaBee plugins: MechaBee Builder builds Keeper apps, MechaBee Work saves and looks up work in them.",
-    "version": "1.32.0"
+    "version": "1.33.0"
   },
   "plugins": [
     {
       "name": "mechabee-builder",
       "source": "./claude-plugins/mechabee-builder",
-      "version": "1.32.0",
+      "version": "1.33.0",
       "description": "Build and safely evolve complete Keeper apps with validation, reviewed deployment, and live-record protection.",
       "author": {
         "name": "MechaBee",
@@ -34,7 +34,7 @@
     {
       "name": "mechabee-work",
       "source": "./claude-plugins/mechabee-work",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "description": "Save, report and look up work in MechaBee: carry out Keeper app procedures, read the views apps share, and read and revise workspace content.",
       "author": {
         "name": "MechaBee",

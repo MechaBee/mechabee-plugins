@@ -80,7 +80,10 @@ Variants are `text`, `textarea`, `markdown`, `title`, `subtitle`, `badge`, `chec
 `reference_link` on a reference field uses
 `ui.reference_link: {detail_view, query_param, preserve_route_keys}` to open the referenced record's
 page. `query_param` defaults to `id`. The field may still use `edit_flow: click_to_edit`: the link
-navigates, while the rest of the field enters editing.
+navigates, while the rest of the field enters editing. `appearance: button` shows the link as a
+button instead, for the one thing the record exists to produce, such as an audit's report in the
+header's `meta_fields`; keep `link` (the default) for ordinary references. Display-only meta fields
+with no value are left out, so the button appears once the reference is set.
 
 ```yaml
 - field: parent_issue_id

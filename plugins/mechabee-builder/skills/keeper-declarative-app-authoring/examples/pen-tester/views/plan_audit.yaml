@@ -32,7 +32,7 @@ data_sources:
       hidden_inputs: [for_team, approve_now]
       done:
         title: The Pentester has started
-        message: "It runs the first pass and reports each finding as soon as it proves it. Hand over the next pass from the audit's page. You'll get a notice in your inbox when it finishes."
+        message: "It runs the passes in order and reports each finding as soon as it proves it. A Baseline takes a few hours. You'll get a notice in your inbox when it finishes."
         links:
           - {label: Open the audit, viewId: audit, query: {auditId: {bind: action.result.id}}}
           - {label: See findings, viewId: findings}

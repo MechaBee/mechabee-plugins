@@ -1,6 +1,6 @@
 id: set_audit_status
 title: Change status
-description: Move the audit along. Running needs an approved audit; Done takes the summary of confirmed findings and coverage.
+description: Move the audit along. Running needs an approved audit; Done takes the summary of confirmed findings and coverage, and no pass still Running.
 allowed_roles: [editor, developer, admin]
 actor_required: true
 success_message: Audit updated.
@@ -11,6 +11,7 @@ input_fields:
     type: select
     label: Status
     required: true
+    helpText: "This records where the audit is; it starts nothing. To have the Pentester work on the audit, give it to the Pentester."
     options:
       - {value: running, label: Running}
       - {value: verifying, label: Verifying}
@@ -22,12 +23,40 @@ steps:
     kind: get_record
     table: audits
     record_id: {bind: input.audit_id}
+  - id: passes
+    kind: collect_records
+    table: audit_passes
+    filter: {audit_id: {bind: input.audit_id}}
+    maxRecords: 20
+  # On Done, the report the tester wrote ("<audit ref> report" in the asset's documents) is attached.
+  - id: asset_record
+    kind: get_record
+    table: assets
+    record_id: {bind: step.audit.asset_id}
+  - id: flags
+    kind: script
+    input:
+      audit: {bind: step.audit}
+      asset: {bind: step.asset_record, fallback: null}
+      status: {bind: input.status}
+    code: |
+      const a = input.audit;
+      const find = Boolean(a && input.status === "done" && !a.report_document_id && input.asset && input.asset.collection_id);
+      return {find_report: find, collection_id: find ? input.asset.collection_id : null};
+  - id: documents
+    kind: query_records
+    table: documents
+    filter: {collection_id: {bind: step.flags.collection_id}}
+    limit: 500
+    when: {bind: step.flags.find_report}
   - id: values
     kind: script
     input:
       audit: {bind: step.audit}
+      passes: {bind: step.passes}
       status: {bind: input.status}
       summary: {bind: input.summary, fallback: null}
+      documents: {bind: step.documents, fallback: null}
       now: {bind: system.nowLocal}
     code: |
       const a = input.audit;
@@ -36,8 +65,14 @@ steps:
       if (a.status === "draft" && input.status !== "cancelled") helpers.actionError("This audit waits for an admin's approval.");
       const summary = String(input.summary || "").trim() || a.summary || null;
       if (input.status === "done" && !summary) helpers.inputError("summary", "Write the summary before closing the audit.");
+      const open = input.status === "done" ? input.passes.find((p) => p.status === "running") : null;
+      if (open) helpers.inputError("status", "The " + open.pass + " pass is still Running: update it to Done, Failed or Skipped first.");
       const done = input.status === "done";
-      return {audit: {status: input.status, summary, finished_at: done || input.status === "cancelled" ? input.now : null},
+      const title = (a.ref + " report").toLowerCase();
+      const rows = Array.isArray(input.documents) ? input.documents : (input.documents && input.documents.records) || [];
+      const report = rows.find((d) => d.state !== "archived" && String(d.title || "").trim().toLowerCase() === title);
+      return {audit: Object.assign({status: input.status, summary, finished_at: done || input.status === "cancelled" ? input.now : null},
+        report ? {report_document_id: report.id} : {}),
         touch_asset: done, asset_id: a.asset_id, now: input.now};
   - id: update
     kind: update_record

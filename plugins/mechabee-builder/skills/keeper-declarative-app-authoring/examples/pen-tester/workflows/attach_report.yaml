@@ -1,0 +1,54 @@
+id: attach_report
+title: Attach the report
+description: "Link the audit to its report: a document in the asset's collection. The report then opens from the audit's header."
+allowed_roles: [editor, developer, admin]
+actor_required: true
+success_message: Report attached.
+invalidate: "*"
+input_fields:
+  - {id: audit_id, type: reference, label: Audit, referenceTable: audits, required: true}
+  # The asset's collection: the picker offers only its documents.
+  - {id: collection_id, type: reference, label: Collection, referenceTable: collections}
+  - id: report_document_id
+    type: reference
+    label: Report
+    referenceTable: documents
+    required: true
+    reference_where: {state: active}
+    reference_filters:
+      - {record_field: collection_id, value_field: collection_id, when_empty: none}
+    input: {variant: search, no_options_text: "No documents in this asset's collection yet. Write the report on the asset's Documents tab first."}
+steps:
+  - id: audit
+    kind: get_record
+    table: audits
+    record_id: {bind: input.audit_id}
+  - id: asset
+    kind: get_record
+    table: assets
+    record_id: {bind: step.audit.asset_id}
+  - id: document
+    kind: get_record
+    table: documents
+    record_id: {bind: input.report_document_id}
+  - id: check
+    kind: script
+    input:
+      audit: {bind: step.audit}
+      asset: {bind: step.asset, fallback: null}
+      document: {bind: step.document, fallback: null}
+    code: |
+      if (!input.audit) helpers.actionError("This audit no longer exists.");
+      if (input.audit.status === "draft") helpers.actionError("An audit gets its report after it has run.");
+      const d = input.document;
+      if (!d) helpers.inputError("report_document_id", "This document no longer exists.");
+      if (!input.asset || !input.asset.collection_id || d.collection_id !== input.asset.collection_id) {
+        helpers.inputError("report_document_id", "Choose a document from this asset's collection.");
+      }
+      return {report_document_id: d.id};
+  - id: update
+    kind: update_record
+    table: audits
+    record_id: {bind: input.audit_id}
+    values_from: {bind: step.check}
+result: {step: update}

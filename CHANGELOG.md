@@ -3,6 +3,25 @@
 All notable changes to the MechaBee Keeper plugins are documented here. Entries without a plugin
 name in the heading are MechaBee Builder releases.
 
+## MechaBee Builder 1.33.0 - 2026-12-18
+
+- `delete_record` steps take `agents: true`: agents may then run that workflow, with the person's role
+  and row access. Without it only people delete, as before.
+- `send_email` steps take `agents: true`: an agent team run may then send, at most five emails a run and
+  with a blind copy to the person it works for. The workflow decides when, in a step before the send.
+- New binding `system.agentTeam`: the team running a workflow, empty for a person or an automation. Use
+  it to keep a decision for people.
+- `reference_link` takes `appearance: button`, for the one thing a record exists to produce.
+- Pen Tester example: one hand-over runs every pass of an audit and continues where a stopped run
+  ended; the report opens from the audit, and an observation opens with its proof.
+
+## MechaBee Work 1.14.0 - 2026-12-18
+
+- Agents delete a record only through a delete action the view offers as available, never documents or
+  links.
+- Procedure runs: where the prepared context lists its records and documents, and what a saved result
+  returns for each record (table, id and label).
+
 ## MechaBee Work 1.13.0 - 2026-12-10
 
 - The skill is now named `mechabee-work`, like the plugin (it was `keeper-workspace-content`).

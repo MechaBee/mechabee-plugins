@@ -2,12 +2,14 @@ view:
   id: audit
   title: Audit
   description: "One audit: its environment, brief, passes, the observations it recorded and its discussion. A tester updates passes, reports findings with proof, records observations of known findings and scenarios, and posts its run reports in the discussion."
-# Agents get one line per observation (observation_lines); the full rows stay on screen.
+# Agents get one line per observation (observation_lines); the full rows, and the observation a
+# person opens with its screenshots, stay on screen.
 exposure: {mcp: true, sources: [audit, environment, asset, passes, observation_lines, comments]}
 nav:
   visible: false
 state:
   audit_id: null
+  observation_id: null
 route_state:
   audit_id: {route: auditId, mode: sync}
 actions:
@@ -16,6 +18,7 @@ actions:
   - {id: pass, kind: action_set, data_source: pass_action}
   - {id: report, kind: action_set, data_source: report_action}
   - {id: observe, kind: action_set, data_source: observe_action}
+  - {id: attach_report, kind: action_set, data_source: report_attach_action, placement: overflow}
   - {id: score, kind: action_set, data_source: score_action, placement: overflow}
 data_sources:
   audit:
@@ -49,6 +52,12 @@ data_sources:
     sort: {field: observed_at, direction: desc}
     limit: 500
     refresh_on: [state.audit_id]
+  # The observation a person opened in the table, with its proof and screenshots. Not exposed to agents.
+  observation:
+    kind: record
+    table: observations
+    id: {bind: state.observation_id}
+    refresh_on: [state.observation_id]
   observation_lines:
     kind: projected_table
     schema: observation_lines
@@ -106,9 +115,9 @@ data_sources:
       workflow_id: set_pass_status
       label: Update a pass
       input__audit_id: {bind: state.audit_id}
+    # Shown on a Done audit too: a pass left Running can still be closed there.
     visible_when:
       - {bind: source.audit.record.status, operator: not_equals, value: draft}
-      - {bind: source.audit.record.status, operator: not_equals, value: done}
       - {bind: source.audit.record.status, operator: not_equals, value: cancelled}
     action_dialog: {preview: false, hidden_inputs: [audit_id]}
     depends_on: [audit]
@@ -143,6 +152,21 @@ data_sources:
     action_dialog: {preview: false, hidden_inputs: [audit_id]}
     depends_on: [audit]
     refresh_on: [state.audit_id]
+  report_attach_action:
+    kind: provider_resource
+    provider: workspace
+    resource: workflow_action
+    params:
+      workflow_id: attach_report
+      label: Attach the report
+      input__audit_id: {bind: state.audit_id}
+      input__collection_id: {bind: source.asset.record.collection_id, fallback: null}
+      input__report_document_id: {bind: source.audit.record.report_document_id, fallback: null}
+    visible_when:
+      - {bind: source.audit.record.status, operator: not_equals, value: draft}
+    action_dialog: {preview: false, hidden_inputs: [audit_id, collection_id]}
+    depends_on: [audit, asset]
+    refresh_on: [state.audit_id]
   score_action:
     kind: provider_resource
     provider: workspace
@@ -172,6 +196,8 @@ components:
         - {field: ref, mode: display, ui: {show_label: false, copyable: true}}
         - {field: status, mode: display, ui: {variant: badge, show_label: false}}
         - {field: mode, mode: display, ui: {variant: badge, show_label: false}}
+        # Shown once a report is attached: the audit's main result, so a button that opens it.
+        - {field: report_document_id, mode: display, ui: {variant: reference_link, reference_link: {detail_view: document, query_param: documentId, appearance: button}, show_label: false}}
     sections:
       - id: brief
         fields:
@@ -239,6 +265,7 @@ components:
   pass_table:
     kind: record_table
     title: Passes
+    description: The Pentester runs these in order in one hand-over. If it stops before the last one, give it the audit again and it continues from the first pass that isn't done.
     data_source: passes
     columns:
       - {field: pass, label: Pass, hideable: false}
@@ -261,11 +288,30 @@ components:
       - {field: observed_at, label: When, width: narrow}
     column_visibility: {enabled: true}
     density: compact
-    on_row_click:
-      - type: navigate
-        viewId: finding
-        query:
-          findingId: {bind: record.finding_id}
+    selection: {state_key: observation_id, mobile: page, persist: false, reconcile: clear}
+    detail:
+      table: observations
+      data_source: observation
+      title: Observation
+      mode: read_only
+      show_primary_key: false
+      header:
+        title_field: {field: title, mode: display}
+        meta_fields:
+          - {field: result, mode: display, ui: {variant: badge, show_label: false}}
+          - {field: pass, mode: display, ui: {variant: badge, show_label: false}}
+      sections:
+        - id: links
+          columns: 2
+          fields:
+            - {field: finding_id, mode: display, ui: {variant: reference_link, reference_link: {detail_view: finding, query_param: findingId}, empty_text: ""}}
+            - {field: scenario_id, mode: display, ui: {empty_text: ""}}
+            - {field: recorded_by, mode: display, ui: {empty_text: ""}}
+            - {field: observed_at, mode: display}
+        - id: proof
+          fields:
+            - {field: proof, mode: display, ui: {variant: markdown, width: full, empty_text: No proof recorded.}}
+            - {field: observed, mode: display, ui: {variant: markdown, width: full, empty_text: Nothing recorded.}}
     empty_message: Nothing recorded yet.
   discussion:
     kind: comments

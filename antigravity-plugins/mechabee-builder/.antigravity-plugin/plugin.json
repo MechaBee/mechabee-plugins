@@ -1,7 +1,7 @@
 {
   "name": "mechabee-builder",
   "displayName": "MechaBee Builder",
-  "version": "1.32.0",
+  "version": "1.33.0",
   "description": "Describe how you or your team works and get a real app for it — notes, records, boards, dashboards, and workflows — with every change reviewed before it goes live.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

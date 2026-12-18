@@ -1,6 +1,6 @@
 id: set_pass_status
 title: Update a pass
-description: Record where one pass of this audit stands, what it covered and which team run did it.
+description: Record where one pass of this audit stands, what it covered and which team run did it. On a Done audit, only a pass left Running can still be closed.
 allowed_roles: [editor, developer, admin]
 actor_required: true
 success_message: Pass updated.
@@ -53,9 +53,11 @@ steps:
       const a = input.audit;
       if (!a) helpers.actionError("This audit no longer exists.");
       if (a.status === "draft") helpers.actionError("This audit waits for an admin's approval.");
-      if (a.status === "done" || a.status === "cancelled") helpers.actionError("This audit is closed.");
+      if (a.status === "cancelled") helpers.actionError("This audit is closed.");
       const row = input.passes.find((p) => p.pass === input.pass);
       if (!row) helpers.inputError("pass", "This audit has no such pass.");
+      // A Done audit's passes are final, except one left Running: it can still be closed.
+      if (a.status === "done" && (row.status !== "running" || input.status === "running")) helpers.actionError("This audit is closed.");
       const note = String(input.coverage_note || "").trim();
       if ((input.status === "done" || input.status === "skipped" || input.status === "failed") && !note && !row.coverage_note) {
         helpers.inputError("coverage_note", "Say what the pass covered, or why it stopped.");

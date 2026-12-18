@@ -14,8 +14,12 @@ submitted in the dialog that started the chain, at any depth of `on_success` / `
 `action.input.<id>` must name one of that dialog's inputs. App-agent descriptors use only `input.*`, `result.*`, and `system.nowIso`.
 Workflow descriptors use only `input.*`, `step.*`, and the workflow `system.*` bindings
 `system.nowIso`, `system.nowLocal`, `system.actorUserId`, `system.actorEmail`, `system.appRole`,
-`system.workspaceAccessMode`, and `system.workflowId`; the `system.actor*` bindings resolve only
-when the workflow runs with an actor (`actor_required: true`).
+`system.workspaceAccessMode`, `system.workflowId`, and `system.agentTeam`; the `system.actor*`
+bindings resolve only when the workflow runs with an actor (`actor_required: true`).
+`system.agentTeam` is the agent team instance (such as `writer` or `assistant_2`) when an agent team
+runs the workflow, and `""` when a person or an automation runs it. `system.actorEmail` is still the
+person the team works for, so use `system.agentTeam` in a `script` step to keep a decision for people
+(`if (input.agent) helpers.actionError("A person decides this.")`).
 Binding roots are reserved runtime vocabulary; they are not domain-owned identifiers.
 
 Bindings resolve to primitives. Object/array results become fallback or null except where action

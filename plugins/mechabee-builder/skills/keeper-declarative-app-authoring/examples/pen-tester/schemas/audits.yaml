@@ -70,6 +70,7 @@ fields:
   - {id: score_false_positives, type: number, label: False positives, workflowOnly: true}
   - {id: score_note, type: textarea, label: Score note, contentFormat: markdown, workflowOnly: true}
   - {id: finished_at, type: datetime, label: Finished, workflowOnly: true}
+  - {id: report_document_id, type: reference, label: Report, referenceTable: documents, workflowOnly: true, helpText: "The audit's report, a document in the asset's collection. Attached when the audit is set to Done, or with Attach the report."}
   - {id: created_at, type: datetime, label: Created, readonly: true, computed: {kind: now, on: create, format: datetime}}
   - {id: updated_at, type: datetime, label: Updated, readonly: true, computed: {kind: now, on: always, format: datetime}}
 relations:
@@ -81,3 +82,5 @@ relations:
     onDelete: block
   - field: retest_of
     references: {table: audits, field: id}
+  - field: report_document_id
+    references: {table: documents, field: id}
